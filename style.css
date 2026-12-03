@@ -1,0 +1,161 @@
+:root {
+  /* General */
+  --color-primary: #a60100;
+  --color-secondary: #efeff0;
+  --color-text: #e5e5e5;
+
+  /* Button */
+  --color-primary-btn-hover: #c10202;
+  --color-primary-top-left: #fda4af;
+  --color-primary-bottom-right: #881337;
+
+  --color-secondary-btn: #2b3a55;
+  --color-secondary-btn-hover: #3b4d6e;
+  --color-secondary-top-left: #64748b;
+  --color-secondary-bottom-right: #182234;
+}
+
+@font-face {
+  font-family: "Ninja Garden";
+  src: url("./assets/fonts/ninjagarden.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+#game-container {
+  position: relative;
+  height: 100vh;
+  width: 100vw;
+}
+
+#welcome-screen {
+  width: 100%;
+  min-height: 100%;
+  background-image: url(./assets/backgrounds/bg-level1.webp);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.container-col {
+  flex-direction: column;
+  width: 100%;
+}
+
+.container-row {
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.top-bar {
+  padding: auto;
+  margin-bottom: 10em;
+}
+
+.title {
+  color: var(--color-primary);
+  font-size: 2.62rem;
+  font-family: "Ninja Garden", "Courier New", Courier, monospace;
+}
+
+.subtitle {
+  color: var(--color-secondary);
+  font-size: 1.62rem;
+  font-family: "Press Start 2P", "Courier New", Courier, monospace;
+}
+
+.text-body {
+  color: var(--color-text);
+  font-family: "Press Start 2P", "Courier New", Courier, monospace;
+  font-size: 1rem;
+}
+
+.game-title {
+  margin-bottom: 0.4em;
+  text-shadow: 0 4px 0 #140505;
+}
+
+.game-subtitle {
+  font-size: 1rem !important;
+  margin-bottom: 1.618em;
+}
+
+.btn {
+  font-family: "Press Start 2P", "Courier New", Courier, monospace;
+  font-size: 12px;
+  font-weight: 400;
+  font-style: normal;
+  color: var(--color-text);
+
+  min-width: 15em;
+  min-height: 3em;
+  padding: 0.85em 1.618em;
+  
+  border-style: solid;
+  border-width: 2px;
+  border-bottom-width: 4px;
+}
+
+.toggle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.6em;
+  border-style: solid;
+  border-width: 2px;
+  border-bottom-width: 4px;
+}
+
+
+.primary-btn {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary-top-left) var(--color-primary-bottom-right)
+    var(--color-primary-bottom-right) var(--color-primary-top-left);
+}
+
+.primary-btn:hover {
+  background-color: var(--color-primary-btn-hover);
+}
+
+.secondary-btn {
+  background-color: var(--color-secondary-btn);
+  border: 2px solid #4a5568;
+  border-top-color: var(--color-secondary-top-left);
+  border-left-color: var(--color-secondary-top-left);
+  border-bottom-color: var(--color-secondary-bottom-right);
+  border-right-color: var(--color-secondary-bottom-right);
+}
+
+.secondary-btn:hover {
+  background-color: var(--color-secondary-btn-hover);
+}

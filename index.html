@@ -1,15 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
     <title>Blade Runner Shinobi</title>
+    <!-- Style -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Google font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 </head>
+
 <body>
     <main>
-        <canvas id=""></canvas>
+        <div id="game-container">
+            <section id="welcome-screen">
+                <div class="container container-row top-bar">
+                    <div class="container">
+                        <button class="toggle secondary-btn" id="toggle-music">
+                            <img class="img-ico" src="./assets/icons/sound-on.webp" alt="music" id="music-icon"
+                            width="28" height="28">
+                        </button>
+                        <button class="toggle secondary-btn" id="toggle-about">
+                            <img class="img-ico" src="./assets/icons/about.webp" alt="about"
+                            width="28" height="28">
+                        </button>
+                    </div>
+                    <p class="subtitle text-body" id="high-score">High Score 0</p>
+                </div>
+                <div class="container container-col">
+
+                    <h1 class="title game-title">Blade Runner Shinobi</h1>
+                    <p class="subtitle game-subtitle">Pass Obstacle and Get the Highest Score</p>
+                    <button class="btn primary-btn" id="start-btn">Start Game</button>
+                    <button class="btn secondary-btn" id="how-to-play-btn">How to Play</button>
+                </div>
+            </section>
+        </div>
     </main>
     <script src="./js/main.js"></script>
 </body>
+
 </html>
