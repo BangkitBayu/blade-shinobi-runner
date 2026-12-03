@@ -2,6 +2,8 @@ const buttons = document.querySelectorAll("button");
 const musicToggle = document.getElementById("toggle-music");
 const aboutBtn = document.getElementById("about-btn");
 const aboutModal = document.getElementById("about-modal");
+const howToPlayBtn = document.getElementById("how-to-play-btn")
+const howToPlayModal = document.getElementById("how-to-play-modal");
 
 const bgm = new Audio("../assets/audios/bgm.mp3")
 const clickSfx = new Audio("../assets/audios/click.mp3")
@@ -34,6 +36,10 @@ aboutBtn.addEventListener("click", () => {
     aboutModal.classList.add("is-open")
 })
 
+howToPlayBtn.addEventListener("click", () => {
+    howToPlayModal.classList.add("is-open")
+})
+
 musicToggle.addEventListener("click", () => {
     bgm.volume = currentState.musicMuted ? 0 : 1;
     clickSfx.volume = currentState.musicMuted ? 0 : 1;
@@ -55,6 +61,12 @@ aboutModal.addEventListener("click", (e) => {
     }
 })
 
+howToPlayModal.addEventListener("click", (e) => {
+    if (e.target === howToPlayModal) {
+        howToPlayModal.classList.remove("is-open");
+    }
+})
+
 buttons.forEach((b) => {
     b.addEventListener("click", () => {
         if (currentState.musicMuted) {
@@ -69,7 +81,6 @@ window.addEventListener("load", () => {
 
     document.getElementById("copyright").innerText = new Date().getFullYear()
     document.getElementById("high-score").innerText = `High score ${currentState.highScore}`
-
 
     if (currentState.musicMuted) {
         bgm.volume = 0
