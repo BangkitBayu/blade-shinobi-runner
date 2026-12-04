@@ -15,8 +15,8 @@
 
 <body>
     <main>
-        <div id="game-container">
-            <section id="welcome-screen">
+        <div class="game-container">
+            <section id="welcome-screen" class="welcome-wrapper is-open">
                 <div class="container container-row top-bar">
                     <div class="container">
                         <button class="toggle secondary-btn" id="toggle-music">
@@ -35,6 +35,12 @@
                     <button class="btn primary-btn" id="start-btn">Start Game</button>
                     <button class="btn secondary-btn" id="how-to-play-btn">How to Play</button>
                 </div>
+            </section>
+
+            <section id="game-screen" class="canvas-wrapper">
+                <canvas id="game" width="1280" height="720">
+                    Browser tidak mendukung canvas
+                </canvas>
             </section>
 
             <section id="about-modal" class="modal-backdrop">
@@ -57,7 +63,7 @@
             </section>
         </div>
     </main>
-    <script src="./js/main.js"></script>
+    <script type="module" src="./js/main.js"></script>
 </body>
 
 </html>

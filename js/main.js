@@ -1,10 +1,20 @@
+import BackgroundManager from "./background.js";
+
+const bgManager = new BackgroundManager()
+
+// Fetch HTML Elements
 const buttons = document.querySelectorAll("button");
 const musicToggle = document.getElementById("toggle-music");
 const aboutBtn = document.getElementById("about-btn");
 const aboutModal = document.getElementById("about-modal");
 const howToPlayBtn = document.getElementById("how-to-play-btn")
 const howToPlayModal = document.getElementById("how-to-play-modal");
+const startBtn = document.getElementById("start-btn")
+const welcomeScreen = document.getElementById("welcome-screen")
+const gameScreen = document.getElementById("game-screen")
+const gameCanvas = document.getElementById("game")
 
+// Load Audios
 const bgm = new Audio("../assets/audios/bgm.mp3")
 const clickSfx = new Audio("../assets/audios/click.mp3")
 const hitSfx = new Audio("../assets/audios/hit.mp3")
@@ -12,8 +22,18 @@ const gameOverSfx = new Audio("../assets/audios/game-over.mp3")
 const jumpSfx = new Audio("../assets/audios/jump.mp3")
 
 bgm.loop = true;
+bgm.volume = 0.7
+clickSfx.volume = 0.5
 
 let currentState;
+let gameState;
+
+
+const canvas = {
+    ctx: gameCanvas.getContext("2d"),
+    cWidth: gameCanvas.width,
+    cHeight: gameCanvas.height
+}
 
 function initializeGameStorage() {
     let data = JSON.parse(localStorage.getItem("game-storage"));
@@ -41,14 +61,14 @@ howToPlayBtn.addEventListener("click", () => {
 })
 
 musicToggle.addEventListener("click", () => {
-    bgm.volume = currentState.musicMuted ? 0 : 1;
-    clickSfx.volume = currentState.musicMuted ? 0 : 1;
+    bgm.volume = currentState.musicMuted ? 0 : 0.7;
 
     updateGameStorage({ key: "musicMuted", value: !currentState.musicMuted })
 
     if (currentState.musicMuted) {
         musicToggle.firstElementChild.setAttribute("src", "./assets/icons/sound-off.webp")
         bgm.pause()
+        clickSfx.pauses()
     } else {
         musicToggle.firstElementChild.setAttribute("src", "./assets/icons/sound-on.webp")
         bgm.play().catch(e => console.log("Audio play diblokir browser", e))
@@ -76,6 +96,24 @@ buttons.forEach((b) => {
     })
 })
 
+function gameLoop() {
+    bgManager.draw(canvas.ctx, canvas.cWidth, canvas.cHeight, currentState.highScore)
+
+    requestAnimationFrame(gameLoop)
+}
+
+function startGame() {
+    gameState = "PLAYING"
+
+    welcomeScreen.classList.remove("is-open")
+    gameScreen.classList.add("is-open")
+
+    alert(gameState)
+
+    requestAnimationFrame(gameLoop)
+}
+
+
 window.addEventListener("load", () => {
     initializeGameStorage();
 
@@ -91,6 +129,4 @@ window.addEventListener("load", () => {
     }
 });
 
-
-
-
+startBtn.addEventListener("click", startGame)
