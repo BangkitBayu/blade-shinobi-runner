@@ -106,22 +106,19 @@ export default class Player {
     takeDamage() {
         if (this.isInvincible) return
 
-        this.lives -= 1
+        this.lives--
+        this.isInvincible = true
+        this.invincibleTimer = 60
+        this.sounds.hurtSfx.volume = 0.5
+        this.sounds.hurtSfx.play()
 
-        if (this.lives >= 1) {
-            this.isInvincible = true
-            this.invincibleTimer = 60
-            this.sounds.hurtSfx.volume = 0.5
-            this.sounds.hurtSfx.play()
-        }
+        return this.lives
     }
 
     dead() {
-        if (this.lives <= 0) {
-            this.sounds.gameOverSfx.volume = 0.5
-            this.sounds.gameOverSfx.play()
-            this.currentState = 'dead'
-        }
+        this.sounds.gameOverSfx.volume = 0.5
+        this.sounds.gameOverSfx.play()
+        this.currentState = 'dead'
     }
 
     jump() {

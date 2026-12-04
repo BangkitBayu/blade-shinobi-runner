@@ -26,7 +26,7 @@
                             <img class="img-ico" src="./assets/icons/about.webp" alt="about" width="28" height="28">
                         </button>
                     </div>
-                    <label class="subtitle text-body" id="high-score">High Score 0</label>
+                    <label class="text-body high-score-label"></label>
                 </div>
                 <div class="container container-col">
 
@@ -38,6 +38,16 @@
             </section>
 
             <section id="game-screen" class="canvas-wrapper">
+                <div id="hud">
+                    <div class="container" id="lives-wrapper">
+
+                    </div>
+
+                    <div class="container">
+                        <label class="text-body high-score-label"></label>
+                        <label class="text-body" id="score"></label>
+                    </div>
+                </div>
                 <canvas id="game" width="1280" height="720">
                     Browser tidak mendukung canvas
                 </canvas>

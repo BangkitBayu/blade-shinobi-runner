@@ -30,8 +30,13 @@ bgm.loop = true;
 bgm.volume = 0.5
 clickSfx.volume = 0.5
 
+const gameState = {
+    maxLives: 3,
+    currentLive: 3,
+    status: '',
+}
+
 let currentState;
-let gameState;
 let acceleration = 0.006
 let gameSpeed = 6
 let distance = 0
@@ -118,10 +123,32 @@ function checkCollision(rect1, rect2) {
     );
 }
 
+function loadLivesHud(currentPlayerLive) {
+    const livesWrapper = document.getElementById('lives-wrapper')
+
+    livesWrapper.innerHTML = ''
+
+    for (let i = 0; i < gameState.maxLives; i++) {
+        const heartImg = document.createElement('img')
+        heartImg.classList.add('health-icon')
+
+        if (i < currentPlayerLive) {
+            heartImg.src = '../assets/icons/heart-full.webp'
+        } else {
+            heartImg.src = '../assets/icons/heart-lost.webp'
+        }
+
+        livesWrapper.appendChild(heartImg)
+    }
+}
+
 function update() {
     gameSpeed = Math.min(gameSpeed + acceleration, 18)
     distance += gameSpeed
+
     score = Math.floor(distance * 0.025)
+
+    document.getElementById("score").innerText = score
 
     bgManager.update(gameSpeed)
     player.update(groundLevel)
@@ -144,16 +171,14 @@ function update() {
     obstacles.forEach((obs, i) => {
         obs.update(gameSpeed)
 
-
-
         if (checkCollision(player.getHitbox(), obs.getHitbox())) {
-            if (player.lives > 1) {
-                player.takeDamage()
-                obstacles.splice(i, 1)
-            } else {
-                player.lives = 0
+            gameState.currentLive = player.takeDamage()
+            obstacles.splice(i, 1)
+            loadLivesHud(gameState.currentLive)
+
+            if (gameState.currentLive <= 0) {
                 player.dead()
-                gameState = "GAME OVER"
+                gameState.status = "GAME OVER"
             }
         }
 
@@ -166,37 +191,35 @@ function update() {
 function draw() {
     canvas.ctx.clearRect(0, 0, canvas.cWidth, canvas.cHeight)
 
+
     bgManager.draw(canvas.ctx, canvas.cWidth, canvas.cHeight, score)
 
     player.draw(canvas.ctx)
 
     obstacles.forEach(obs => obs.draw(canvas.ctx));
-
-    canvas.ctx.font = "bold 16px 'Press Start 2P'"
-    canvas.ctx.fillStyle = "white"
-    canvas.ctx.fillText(score, 1000, 50)
 }
 
 function gameLoop() {
-    if (gameState === 'PLAYING') {
+    loadLivesHud(gameState.currentLive)
+    if (gameState.status === 'PLAYING') {
         update()
-        requestAnimationFrame(gameLoop)
         draw()
+
+        requestAnimationFrame(gameLoop)
     } else {
         if (score > currentState.highScore) {
             updateGameStorage({ key: 'highScore', value: score })
         }
+        update()
         draw()
     }
 }
 
 function startGame() {
-    gameState = "PLAYING"
+    gameState.status = "PLAYING"
 
     welcomeScreen.classList.remove("is-open")
     gameScreen.classList.add("is-open")
-
-    alert(gameState)
 
     requestAnimationFrame(gameLoop)
 }
@@ -206,7 +229,8 @@ window.addEventListener("load", () => {
     initializeGameStorage();
 
     document.getElementById("copyright").innerText = new Date().getFullYear()
-    document.getElementById("high-score").innerText = `High score ${currentState.highScore}`
+
+    document.querySelectorAll('.high-score-label').forEach(e => e.innerText = `Best ${currentState.highScore}`)
 
     if (currentState.musicMuted) {
         bgm.volume = 0
@@ -219,7 +243,7 @@ window.addEventListener("load", () => {
 
 
 window.addEventListener('keydown', (e) => {
-    if (gameState !== 'PLAYING') return
+    if (gameState.status !== 'PLAYING') return
 
     if (e.code === 'Space' || e.code === 'ArrowUp') {
         player.jump()
