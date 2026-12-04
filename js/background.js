@@ -17,9 +17,7 @@ export default class BackgroundManager {
 
         this.#isLoaded = false
 
-        this.#bridgeImg = new Image()
-
-        this.#bridgeImg.src = '../assets/backgrounds/bridge.webp'
+        this.bgX = 0
 
         this.#scorePerLevel = 500
 
@@ -46,8 +44,14 @@ export default class BackgroundManager {
         })
     }
 
-    update() {
+    update(gameSpeed) {
+        this.bgX -= gameSpeed; // Menggeser ke kiri
 
+        // Jika gambar pertama sudah bergeser sepenuhnya keluar layar (sebesar lebar canvas/960px),
+        // kembalikan posisinya ke 0 agar looping berjalan mulus tanpa terputus.
+        if (this.bgX <= -1280) {
+            this.bgX = 0;
+        }
     }
 
     /**
@@ -62,10 +66,15 @@ export default class BackgroundManager {
         if (!this.#isLoaded) return
 
         let targetIndex = Math.floor(currentScore / this.#scorePerLevel)
-
         let activeBgIndex = Math.min(targetIndex, this.#bgImages.length - 1)
         let currentBg = this.#bgImages[activeBgIndex]
 
-        ctx.drawImage(currentBg, 0, 0, canvasWidth, canvasHeight)
+        if (currentBg && currentBg.complete) {
+            // Menggambar 2 gambar berdampingan menggunakan this.bgX yang sedang bergerak
+            ctx.drawImage(currentBg, this.bgX, 0, canvasWidth, canvasHeight);
+            ctx.drawImage(currentBg, this.bgX + canvasWidth, 0, canvasWidth, canvasHeight);
+        }
+
+        // ctx.drawImage(currentBg, 0, 0, canvasWidth, canvasHeight)
     }
 }

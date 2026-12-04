@@ -1,6 +1,10 @@
 import BackgroundManager from "./background.js";
+import Player from "./player.js";
 
 const bgManager = new BackgroundManager()
+const player = new Player(100, 580)
+
+const groundLevel = 580
 
 // Fetch HTML Elements
 const buttons = document.querySelectorAll("button");
@@ -22,12 +26,15 @@ const gameOverSfx = new Audio("../assets/audios/game-over.mp3")
 const jumpSfx = new Audio("../assets/audios/jump.mp3")
 
 bgm.loop = true;
-bgm.volume = 0.7
+bgm.volume = 0.5
 clickSfx.volume = 0.5
 
 let currentState;
 let gameState;
-
+let acceleration = 0.006
+let gameSpeed = 6
+let distance = 0
+let score = 0
 
 const canvas = {
     ctx: gameCanvas.getContext("2d"),
@@ -61,14 +68,14 @@ howToPlayBtn.addEventListener("click", () => {
 })
 
 musicToggle.addEventListener("click", () => {
-    bgm.volume = currentState.musicMuted ? 0 : 0.7;
+    bgm.volume = currentState.musicMuted ? 0 : 0.5;
 
     updateGameStorage({ key: "musicMuted", value: !currentState.musicMuted })
 
     if (currentState.musicMuted) {
         musicToggle.firstElementChild.setAttribute("src", "./assets/icons/sound-off.webp")
         bgm.pause()
-        clickSfx.pauses()
+        clickSfx.pause()
     } else {
         musicToggle.firstElementChild.setAttribute("src", "./assets/icons/sound-on.webp")
         bgm.play().catch(e => console.log("Audio play diblokir browser", e))
@@ -96,8 +103,32 @@ buttons.forEach((b) => {
     })
 })
 
+function update() {
+    gameSpeed = Math.min(gameSpeed + acceleration, 18)
+    distance += gameSpeed
+    score = Math.floor(distance * 0.025)
+
+    console.log(gameSpeed)
+    console.log(`Score: ${score}`)
+    bgManager.update(gameSpeed)
+    player.update(groundLevel)
+}
+
+function draw() {
+    canvas.ctx.clearRect(0, 0, canvas.cWidth, canvas.cHeight)
+
+    bgManager.draw(canvas.ctx, canvas.cWidth, canvas.cHeight, score)
+
+    player.draw(canvas.ctx)
+
+    canvas.ctx.font = "bold 16px 'Press Start 2P'"
+    canvas.ctx.fillStyle = "white"
+    canvas.ctx.fillText(score, 1000, 50)
+}
+
 function gameLoop() {
-    bgManager.draw(canvas.ctx, canvas.cWidth, canvas.cHeight, currentState.highScore)
+    update()
+    draw()
 
     requestAnimationFrame(gameLoop)
 }
@@ -124,7 +155,7 @@ window.addEventListener("load", () => {
         bgm.volume = 0
         musicToggle.firstElementChild.setAttribute("src", "./assets/icons/sound-off.webp")
     } else {
-        bgm.volume = 1
+        bgm.volume = 0.5
         musicToggle.firstElementChild.setAttribute("src", "./assets/icons/sound-on.webp")
     }
 });
