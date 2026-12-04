@@ -32,7 +32,7 @@ export default class Player {
         this.currentState = 'run'; // 'run', 'jump', 'attack', 'slide'
         this.frameIndex = 0;
         this.frameTimer = 0;
-        this.frameInterval = 3;
+        this.frameInterval = 4;
 
         this.animations = {
             run: this.loadFrames([

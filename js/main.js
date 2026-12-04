@@ -1,9 +1,10 @@
 import BackgroundManager from "./background.js";
+import Obstacle from "./obstacle.js";
 import Player from "./player.js";
 
 const bgManager = new BackgroundManager()
-const player = new Player(200, 585)
 
+const player = new Player(200, 585)
 const groundLevel = 585
 
 // Fetch HTML Elements
@@ -35,6 +36,10 @@ let acceleration = 0.006
 let gameSpeed = 6
 let distance = 0
 let score = 0
+
+let obstacles = []
+let spawnTimer = 0
+let spawnInterval = 30
 
 const canvas = {
     ctx: gameCanvas.getContext("2d"),
@@ -108,10 +113,31 @@ function update() {
     distance += gameSpeed
     score = Math.floor(distance * 0.025)
 
-    console.log(gameSpeed)
-    console.log(`Score: ${score}`)
     bgManager.update(gameSpeed)
     player.update(groundLevel)
+
+    spawnTimer++
+
+    if (spawnTimer >= spawnInterval) {
+        spawnTimer = 0
+
+        const type = 'spike'
+
+        const obsY = groundLevel - 50
+        const spawnX = 1280 + Math.random() * 200
+
+        obstacles.push(new Obstacle(spawnX, obsY, type))
+
+        spawnInterval = Math.floor(Math.random() * 80) + 100;
+    }
+
+    obstacles.forEach((obs, i) => {
+        obs.update(gameSpeed)
+
+        if(obs.x + obs.width < 0) {
+            obstacles.splice(i,1)
+        }
+    })
 }
 
 function draw() {
@@ -120,6 +146,8 @@ function draw() {
     bgManager.draw(canvas.ctx, canvas.cWidth, canvas.cHeight, score)
 
     player.draw(canvas.ctx)
+
+    obstacles.forEach(obs => obs.draw(canvas.ctx));
 
     canvas.ctx.font = "bold 16px 'Press Start 2P'"
     canvas.ctx.fillStyle = "white"
@@ -161,14 +189,14 @@ window.addEventListener("load", () => {
 });
 
 
-window.addEventListener('keydown' , (e) => {
-    if(gameState !== 'PLAYING') return
+window.addEventListener('keydown', (e) => {
+    if (gameState !== 'PLAYING') return
 
-    if(e.code === 'Space' || e.code === 'ArrowUp') {
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
         player.jump()
     }
 
-    if(e.code === 'KeyX') {
+    if (e.code === 'KeyX') {
         player.attack()
     }
 })
