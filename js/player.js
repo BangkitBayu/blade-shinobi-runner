@@ -2,7 +2,9 @@ export default class Player {
     constructor(x, y) {
         // Sounds
         this.sounds = {
-            runSfx: new Audio('../assets/audios/run.mp3')
+            runSfx: new Audio('../assets/audios/run.mp3'),
+            jumpSfx: new Audio('../assets/audios/jump.mp3'),
+            attackSfx: new Audio('../assets/audios/slash.mp3')
         }
 
         // PLAYER
@@ -43,7 +45,31 @@ export default class Player {
                 'Run__006.png',
                 'Run__007.png',
                 'Run__008.png',
-                'Run__009.png',
+                'Run__009.png'
+            ]),
+            jump: this.loadFrames([
+                'Jump__000.png',
+                'Jump__001.png',
+                'Jump__002.png',
+                'Jump__003.png',
+                'Jump__004.png',
+                'Jump__005.png',
+                'Jump__006.png',
+                'Jump__007.png',
+                'Jump__008.png',
+                'Jump__009.png',
+            ]),
+            attack: this.loadFrames([
+                'Attack__000.png',
+                'Attack__001.png',
+                'Attack__002.png',
+                'Attack__003.png',
+                'Attack__004.png',
+                'Attack__005.png',
+                'Attack__006.png',
+                'Attack__007.png',
+                'Attack__008.png',
+                'Attack__009.png',
             ])
         }
     }
@@ -57,7 +83,39 @@ export default class Player {
         })
     }
 
+    jump() {
+        if (this.isGrounded) {
+            this.vy = this.jumpPower
+            this.isGrounded = false;
+            this.jumpCount = 1;
+            this.currentState = 'jump';
+            this.sounds.jumpSfx.play()
+            this.sounds.jumpSfx.volume = 0.5
+        } else if (this.jumpCount < this.maxJumps) {
+            this.vy = this.jumpPower * 0.9;
+            this.jumpCount = 2;
+            this.currentState = 'jump';
+            this.sounds.jumpSfx.play()
+            this.sounds.jumpSfx.volume = 0.5
+        }
+    }
+    
+    attack() {
+        if (!this.isAttacking) {
+            this.sounds.attackSfx.play()
+            this.sounds.attackSfx.volume = 0.5
+            this.isAttacking = true;
+            this.attackTimer = 20;
+            this.currentState = 'attack';
+        }
+    }
+
     update(groundLevelY) {
+        if (this.currentState === 'run') {
+            this.sounds.runSfx.volume = 0.5
+            this.sounds.runSfx.play()
+        }
+
         this.vy += this.gravity
         this.y += this.vy
 
@@ -72,10 +130,12 @@ export default class Player {
             }
         }
 
-        switch (this.currentState) {
-            case 'run':
-                this.sounds.runSfx.volume = 0.5
-                this.sounds.runSfx.play()
+        if (this.isAttacking) {
+            this.attackTimer--;
+            if (this.attackTimer <= 0) {
+                this.isAttacking = false;
+                this.currentState = this.isGrounded ? 'run' : 'jump';
+            }
         }
 
         this.frameTimer++;

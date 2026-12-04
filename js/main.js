@@ -2,9 +2,9 @@ import BackgroundManager from "./background.js";
 import Player from "./player.js";
 
 const bgManager = new BackgroundManager()
-const player = new Player(100, 580)
+const player = new Player(200, 585)
 
-const groundLevel = 580
+const groundLevel = 585
 
 // Fetch HTML Elements
 const buttons = document.querySelectorAll("button");
@@ -159,5 +159,18 @@ window.addEventListener("load", () => {
         musicToggle.firstElementChild.setAttribute("src", "./assets/icons/sound-on.webp")
     }
 });
+
+
+window.addEventListener('keydown' , (e) => {
+    if(gameState !== 'PLAYING') return
+
+    if(e.code === 'Space' || e.code === 'ArrowUp') {
+        player.jump()
+    }
+
+    if(e.code === 'KeyX') {
+        player.attack()
+    }
+})
 
 startBtn.addEventListener("click", startGame)

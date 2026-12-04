@@ -10,7 +10,8 @@ export default class BackgroundManager {
             '../assets/backgrounds/bg-level1.webp',
             '../assets/backgrounds/bg-level2.webp',
             '../assets/backgrounds/bg-level3.webp',
-            '../assets/backgrounds/bg-level4.webp'
+            '../assets/backgrounds/bg-level4.webp',
+            '../assets/backgrounds/bg-level5.webp'
         ]
 
         this.#bgImages = []
