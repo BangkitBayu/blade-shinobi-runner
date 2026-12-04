@@ -4,15 +4,17 @@ export default class Player {
         this.sounds = {
             runSfx: new Audio('../assets/audios/run.mp3'),
             jumpSfx: new Audio('../assets/audios/jump.mp3'),
-            attackSfx: new Audio('../assets/audios/slash.mp3')
+            attackSfx: new Audio('../assets/audios/slash.mp3'),
+            hurtSfx: new Audio('../assets/audios/hurt.mp3'),
+            gameOverSfx: new Audio('../assets/audios/game-over.mp3')
         }
 
         // PLAYER
         this.x = x
         this.y = y
-        this.width = 100;
-        this.height = 100;
-        this.defaultHeight = 100;
+        this.width = 110;
+        this.height = 110;
+        this.defaultHeight = 110;
 
         // Physics
         this.vy = 0;
@@ -28,11 +30,17 @@ export default class Player {
         this.isSliding = false;
         this.slideTimer = 0;
 
+        this.lives = 3;
+        this.isInvincible = false;
+        this.invincibleTimer = 0;
+
         // Animasi Frame
-        this.currentState = 'run'; // 'run', 'jump', 'attack', 'slide'
+        this.currentState = 'run'; // 'run', 'jump', 'attack', 'slide' , 'hurt'
         this.frameIndex = 0;
         this.frameTimer = 0;
         this.frameInterval = 4;
+
+
 
         this.animations = {
             run: this.loadFrames([
@@ -70,6 +78,18 @@ export default class Player {
                 'Attack__007.png',
                 'Attack__008.png',
                 'Attack__009.png',
+            ]),
+            dead: this.loadFrames([
+                'Dead__000.png',
+                'Dead__001.png',
+                'Dead__002.png',
+                'Dead__003.png',
+                'Dead__004.png',
+                'Dead__005.png',
+                'Dead__006.png',
+                'Dead__007.png',
+                'Dead__008.png',
+                'Dead__009.png',
             ])
         }
     }
@@ -81,6 +101,27 @@ export default class Player {
 
             return img
         })
+    }
+
+    takeDamage() {
+        if (this.isInvincible) return
+
+        this.lives -= 1
+
+        if (this.lives >= 1) {
+            this.isInvincible = true
+            this.invincibleTimer = 60
+            this.sounds.hurtSfx.volume = 0.5
+            this.sounds.hurtSfx.play()
+        }
+    }
+
+    dead() {
+        if (this.lives <= 0) {
+            this.sounds.gameOverSfx.volume = 0.5
+            this.sounds.gameOverSfx.play()
+            this.currentState = 'dead'
+        }
     }
 
     jump() {
@@ -99,7 +140,7 @@ export default class Player {
             this.sounds.jumpSfx.volume = 0.5
         }
     }
-    
+
     attack() {
         if (!this.isAttacking) {
             this.sounds.attackSfx.play()
@@ -138,6 +179,13 @@ export default class Player {
             }
         }
 
+        if (this.isInvincible) {
+            this.invincibleTimer--;
+            if (this.invincibleTimer <= 0) {
+                this.isInvincible = false;
+            }
+        }
+
         this.frameTimer++;
         if (this.frameTimer >= this.frameInterval) {
             this.frameTimer = 0;
@@ -145,6 +193,15 @@ export default class Player {
             if (frames && frames.length > 0) {
                 this.frameIndex = (this.frameIndex + 1) % frames.length;
             }
+        }
+    }
+
+    getHitbox() {
+        return {
+            x: this.x + 12,
+            y: this.y + 5,
+            width: this.width - 24,
+            height: this.height - 5
         }
     }
 

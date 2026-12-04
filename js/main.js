@@ -36,6 +36,7 @@ let acceleration = 0.006
 let gameSpeed = 6
 let distance = 0
 let score = 0
+let lives = 3
 
 let obstacles = []
 let spawnTimer = 0
@@ -51,7 +52,7 @@ function initializeGameStorage() {
     let data = JSON.parse(localStorage.getItem("game-storage"));
     if (!data) {
         localStorage.setItem("game-storage", JSON.stringify({
-            highScore: 10,
+            highScore: 0,
             musicMuted: false,
         }));
     }
@@ -108,6 +109,15 @@ buttons.forEach((b) => {
     })
 })
 
+function checkCollision(rect1, rect2) {
+    return (
+        rect1.x < rect2.x + rect2.width &&
+        rect1.x + rect1.width > rect2.x &&
+        rect1.y < rect2.y + rect2.height &&
+        rect1.y + rect1.height > rect2.y
+    );
+}
+
 function update() {
     gameSpeed = Math.min(gameSpeed + acceleration, 18)
     distance += gameSpeed
@@ -134,8 +144,21 @@ function update() {
     obstacles.forEach((obs, i) => {
         obs.update(gameSpeed)
 
-        if(obs.x + obs.width < 0) {
-            obstacles.splice(i,1)
+
+
+        if (checkCollision(player.getHitbox(), obs.getHitbox())) {
+            if (player.lives > 1) {
+                player.takeDamage()
+                obstacles.splice(i, 1)
+            } else {
+                player.lives = 0
+                player.dead()
+                gameState = "GAME OVER"
+            }
+        }
+
+        if (obs.x + obs.width < 0) {
+            obstacles.splice(i, 1)
         }
     })
 }
@@ -155,10 +178,16 @@ function draw() {
 }
 
 function gameLoop() {
-    update()
-    draw()
-
-    requestAnimationFrame(gameLoop)
+    if (gameState === 'PLAYING') {
+        update()
+        requestAnimationFrame(gameLoop)
+        draw()
+    } else {
+        if (score > currentState.highScore) {
+            updateGameStorage({ key: 'highScore', value: score })
+        }
+        draw()
+    }
 }
 
 function startGame() {

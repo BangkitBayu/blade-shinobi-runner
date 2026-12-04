@@ -18,6 +18,15 @@ export default class Obstacle {
         this.x -= gameSpeed
     }
 
+    getHitbox() {
+        return {
+            x: this.x + 5,
+            y: this.y + 5,
+            width: this.width - 10,
+            height: this.height - 5
+        };
+    }
+
     draw(ctx) {
         ctx.drawImage(this.img, this.x, this.y, this.width, this.height)
     }
