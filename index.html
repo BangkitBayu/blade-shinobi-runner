@@ -23,7 +23,7 @@
                             <img alt="music" id="music-icon" width="28" height="28">
                         </button>
                         <button class="toggle secondary-btn" id="about-btn">
-                            <img class="img-ico" src="./assets/icons/about.webp" alt="about" width="28" height="28">
+                            <img src="./assets/icons/about.webp" alt="about" width="28" height="28">
                         </button>
                     </div>
                     <label class="text-body high-score-label"></label>
@@ -39,9 +39,13 @@
 
             <section id="game-screen" class="canvas-wrapper">
                 <div id="hud">
-                    <div class="container" id="lives-wrapper">
+                    <!-- Lives wrapper -->
+                    <div class="container" id="lives-wrapper"></div>
 
-                    </div>
+                    <button class="toggle secondary-btn" id="pause-btn">
+                        <span></span>
+                        <span></span>
+                    </button>
 
                     <div class="container">
                         <label class="text-body high-score-label"></label>

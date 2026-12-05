@@ -203,6 +203,10 @@ export default class Player {
     }
 
     draw(ctx) {
+        ctx.strokeStyle = "rgba(255, 0, 0, 0.7)";
+        const box = this.getHitbox()
+        ctx.strokeRect(box.x, box.y, box.width, box.height);
+
         const frames = this.animations[this.currentState];
         const currentImg = frames ? frames[this.frameIndex] : null;
 

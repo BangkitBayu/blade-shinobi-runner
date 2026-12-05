@@ -18,6 +18,7 @@ const startBtn = document.getElementById("start-btn")
 const welcomeScreen = document.getElementById("welcome-screen")
 const gameScreen = document.getElementById("game-screen")
 const gameCanvas = document.getElementById("game")
+const pauseBtn = document.getElementById('pause-btn')
 
 // Load Audios
 const bgm = new Audio("../assets/audios/bgm.mp3")
@@ -158,9 +159,9 @@ function update() {
     if (spawnTimer >= spawnInterval) {
         spawnTimer = 0
 
-        const type = 'spike'
+        const type = 'samurai'
 
-        const obsY = groundLevel - 50
+        const obsY = groundLevel - 300
         const spawnX = 1280 + Math.random() * 200
 
         obstacles.push(new Obstacle(spawnX, obsY, type))
@@ -168,24 +169,55 @@ function update() {
         spawnInterval = Math.floor(Math.random() * 80) + 100;
     }
 
-    obstacles.forEach((obs, i) => {
-        obs.update(gameSpeed)
+    console.log(obstacles.length)
 
-        if (checkCollision(player.getHitbox(), obs.getHitbox())) {
-            gameState.currentLive = player.takeDamage()
-            obstacles.splice(i, 1)
-            loadLivesHud(gameState.currentLive)
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
 
-            if (gameState.currentLive <= 0) {
-                player.dead()
-                gameState.status = "GAME OVER"
+        // 1. Update posisi & AI rintangan
+        obs.update(gameSpeed, player);
+
+        let isColliding = false;
+        const playerBox = player.getHitbox();
+        const obstacleHitboxes = obs.getHitboxes();
+
+
+        // 2. Cek tabrakan dengan semua kotak kebab
+        for (const box of obstacleHitboxes) {
+            if (checkCollision(playerBox, box)) {
+                isColliding = true;
+                break;
             }
         }
 
-        if (obs.x + obs.width < 0) {
-            obstacles.splice(i, 1)
+        // 3. Eksekusi jika terjadi tabrakan
+        if (isColliding) {
+            if (player.isAttacking && obs.type === 'samurai') {
+                obstacles.splice(i, 1); // Hapus samurai karena berhasil ditebas
+                score += 150;
+                alert("TABRAKAN TERDETEKSI!"); // Cek apakah tulisan ini muncul di F12 Console
+            } else {
+                alert("TABRAKAN TERDETEKSI!"); // Cek apakah tulisan ini muncul di F12 Console
+                gameState.currentLive = player.takeDamage()
+                obstacles.splice(i, 1)
+                loadLivesHud(gameState.currentLive)
+
+                if (gameState.currentLive <= 0) {
+                    player.dead()
+                    gameState = "GAMEOVER";
+                }
+            }
         }
-    })
+        // 4. Hapus rintangan jika sudah keluar layar sebelah kiri
+        else if (obs.x + obs.width < 0) {
+            obstacles.splice(i, 1);
+        }
+    }
+
+    console.log("Jumlah rintangan aktif:", obstacles.length);
+    if (obstacles.length > 0) {
+        console.log("Posisi rintangan pertama (X):", obstacles[0].x);
+    }
 }
 
 function draw() {
@@ -204,9 +236,14 @@ function gameLoop() {
     if (gameState.status === 'PLAYING') {
         update()
         draw()
-
         requestAnimationFrame(gameLoop)
-    } else {
+    }
+
+    if (gameState.status === 'PAUSED') {
+        alert("PAUSED DULU")
+    }
+
+    if (gameState.status === 'GAME OVER' && gameState.currentLive <= 0) {
         if (score > currentState.highScore) {
             updateGameStorage({ key: 'highScore', value: score })
         }
@@ -255,3 +292,9 @@ window.addEventListener('keydown', (e) => {
 })
 
 startBtn.addEventListener("click", startGame)
+
+pauseBtn.addEventListener('click', () => {
+    gameState.status = 'PAUSED'
+})
+
+console.log(gameState.status)

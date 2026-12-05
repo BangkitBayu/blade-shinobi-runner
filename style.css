@@ -184,7 +184,6 @@ body {
 
 .secondary-btn {
   background-color: var(--color-secondary-btn);
-  border: 2px solid #4a5568;
   border-top-color: var(--color-secondary-top-left);
   border-left-color: var(--color-secondary-top-left);
   border-bottom-color: var(--color-secondary-bottom-right);
@@ -231,6 +230,7 @@ body {
 
 .high-score-label {
   font-size: 14px !important;
+  margin-inline: 1em;
 }
 
 .health-icon {
@@ -241,4 +241,18 @@ body {
 .canvas-wrapper .container {
   justify-content: space-around;
   gap: 0.4em;
+}
+
+#pause-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+
+#pause-btn span {
+  border: 2px solid var(--color-secondary-bottom-right);
+  width: 10px;
+  height: 25px;
+  background-color: white;
 }
