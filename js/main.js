@@ -193,19 +193,30 @@ function update() {
         // 3. Eksekusi jika terjadi tabrakan
         if (isColliding) {
             if (player.isAttacking && obs.type === 'samurai') {
-                obstacles.splice(i, 1); // Hapus samurai karena berhasil ditebas
-                score += 150;
-                alert("TABRAKAN TERDETEKSI!"); // Cek apakah tulisan ini muncul di F12 Console
+                if (!obs.isDead) {
+                    obs.isDead = true
+                    obs.samuraiDead()
+                    score += 150;
+
+                    setTimeout(() => {
+                        const indexToRemove = obs.indexOf(obs)
+                        if (indexToRemove !== -1) {
+                            obstacles.splice(indexToRemove, 1);
+                        }
+                    }, 1000)
+                }
+
             } else {
-                alert("TABRAKAN TERDETEKSI!"); // Cek apakah tulisan ini muncul di F12 Console
                 gameState.currentLive = player.takeDamage()
-                obstacles.splice(i, 1)
                 loadLivesHud(gameState.currentLive)
 
+                
                 if (gameState.currentLive <= 0) {
                     player.dead()
                     gameState = "GAMEOVER";
                 }
+                
+                obstacles.splice(i, 1)
             }
         }
         // 4. Hapus rintangan jika sudah keluar layar sebelah kiri
