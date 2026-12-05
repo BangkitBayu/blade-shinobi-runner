@@ -42,7 +42,6 @@ let acceleration = 0.006
 let gameSpeed = 6
 let distance = 0
 let score = 0
-let lives = 3
 
 let obstacles = []
 let spawnTimer = 0
@@ -156,80 +155,83 @@ function update() {
 
     spawnTimer++
 
+    const types = ['spike', 'samurai']
+    const indexType = Math.floor(Math.random() * types.length)
+    const choiceType = types[indexType]
+
     if (spawnTimer >= spawnInterval) {
         spawnTimer = 0
 
-        const type = 'samurai'
-
-        const obsY = groundLevel - 300
+        const obsY = groundLevel - (choiceType === 'samurai' ? 300 : 50)
         const spawnX = 1280 + Math.random() * 200
 
-        obstacles.push(new Obstacle(spawnX, obsY, type))
+        obstacles.push(new Obstacle(spawnX, obsY, choiceType))
 
         spawnInterval = Math.floor(Math.random() * 80) + 100;
     }
 
-    console.log(obstacles.length)
-
+    const playerBoxes = player.getHitboxes();
     for (let i = obstacles.length - 1; i >= 0; i--) {
         const obs = obstacles[i];
 
-        // 1. Update posisi & AI rintangan
+
         obs.update(gameSpeed, player);
 
         let isColliding = false;
-        const playerBox = player.getHitbox();
+
+
         const obstacleHitboxes = obs.getHitboxes();
 
-
-        // 2. Cek tabrakan dengan semua kotak kebab
-        for (const box of obstacleHitboxes) {
-            if (checkCollision(playerBox, box)) {
-                isColliding = true;
-                break;
+        for (const pBox of playerBoxes) {
+            for (const obsBox of obstacleHitboxes) {
+                if (checkCollision(pBox, obsBox)) {
+                    isColliding = true;
+                    break;
+                }
             }
+
+            if (isColliding) break
         }
 
-        // 3. Eksekusi jika terjadi tabrakan
         if (isColliding) {
+            if (obs.type === 'samurai' && obs.isDead) {
+                continue
+            }
+
             if (player.isAttacking && obs.type === 'samurai') {
                 if (!obs.isDead) {
                     obs.isDead = true
                     obs.samuraiDead()
                     score += 150;
 
+                    document.getElementById("score").innerText = ''
+                    document.getElementById("score").innerText = score
+
                     setTimeout(() => {
-                        const indexToRemove = obs.indexOf(obs)
+                        const indexToRemove = obstacles.indexOf(obs)
                         if (indexToRemove !== -1) {
                             obstacles.splice(indexToRemove, 1);
                         }
-                    }, 1000)
+                    }, 300)
                 }
-
             } else {
                 gameState.currentLive = player.takeDamage()
                 loadLivesHud(gameState.currentLive)
 
-                
                 if (gameState.currentLive <= 0) {
                     player.dead()
-                    gameState = "GAMEOVER";
+                    player.y = groundLevel
+                    gameState.status = "GAME OVER";
                 }
-                
-                obstacles.splice(i, 1)
+
+                obstacles.splice(i, 1);
             }
-        }
-        // 4. Hapus rintangan jika sudah keluar layar sebelah kiri
-        else if (obs.x + obs.width < 0) {
+        } else if (obs.x + obs.width < 0) {
             obstacles.splice(i, 1);
         }
     }
-
-    console.log("Jumlah rintangan aktif:", obstacles.length);
-    if (obstacles.length > 0) {
-        console.log("Posisi rintangan pertama (X):", obstacles[0].x);
-    }
 }
+
 
 function draw() {
     canvas.ctx.clearRect(0, 0, canvas.cWidth, canvas.cHeight)

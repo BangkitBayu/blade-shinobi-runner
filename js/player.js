@@ -12,9 +12,9 @@ export default class Player {
         // PLAYER
         this.x = x
         this.y = y
-        this.width = 110;
-        this.height = 110;
-        this.defaultHeight = 110;
+        this.width = 100;
+        this.height = 100;
+        this.defaultHeight = 100;
 
         // Physics
         this.vy = 0;
@@ -140,11 +140,11 @@ export default class Player {
 
     attack() {
         if (!this.isAttacking) {
+            this.isAttacking = true;
+            this.currentState = 'attack';
             this.sounds.attackSfx.play()
             this.sounds.attackSfx.volume = 0.5
-            this.isAttacking = true;
-            this.attackTimer = 20;
-            this.currentState = 'attack';
+            this.attackTimer = 40;
         }
     }
 
@@ -193,19 +193,30 @@ export default class Player {
         }
     }
 
-    getHitbox() {
-        return {
-            x: this.x + 12,
-            y: this.y + 5,
-            width: this.width - 24,
-            height: this.height - 5
-        }
+    getHitboxes() {
+        return [
+            // Hitbox body
+            {
+                x: this.x + (this.width * 0.10),
+                y: this.y + (this.height * 0.05),
+                width: this.width * 0.85,
+                height: this.height * 0.90
+            },
+            // Hitbox sword
+            {
+                x: this.x + (this.width * 0.70),
+                y: this.y + (this.height * 0.10),
+                width: this.width * 0.40,
+                height: this.height * 0.85  
+            }
+        ]
     }
 
     draw(ctx) {
-        ctx.strokeStyle = "rgba(255, 0, 0, 0.7)";
-        const box = this.getHitbox()
-        ctx.strokeRect(box.x, box.y, box.width, box.height);
+        // ctx.strokeStyle = "rgba(255, 0, 0, 0.7)"; // Garis cyan transparan
+        // this.getHitboxes().forEach(box => {
+        //     ctx.strokeRect(box.x, box.y, box.width, box.height);
+        // });
 
         const frames = this.animations[this.currentState];
         const currentImg = frames ? frames[this.frameIndex] : null;

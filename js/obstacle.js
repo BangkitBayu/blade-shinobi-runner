@@ -5,7 +5,7 @@ export default class Obstacle {
         this.type = type
 
         this.sounds = {
-            attackSfx: new Audio('../assets/audios/slash.mp3'),
+            attackSfx: new Audio('../assets/audios/slash-2.mp3'),
             samuraiDeadSfx: new Audio('../assets/audios/samurai-dead.mp3'),
         }
 
@@ -15,7 +15,12 @@ export default class Obstacle {
 
         switch (this.type) {
             case 'spike':
-                this.loadFrames(['spikes.png'])
+                this.currentState = 'drop'
+                this.animations = {
+                    drop: this.loadFrames([
+                        'spikes.png'
+                    ])
+                }
                 this.width = 50
                 this.height = 50
                 break
@@ -75,10 +80,10 @@ export default class Obstacle {
         if (this.type === 'samurai') {
             const distance = this.x - player.x
 
-            if (distance > 0 && distance < 10) {
-                this.sounds.attackSfx.play()
-                this.sounds.attackSfx.volume = 0.5
+            if (distance > 0 && distance < 120) {
                 this.currentState = 'attack'
+                this.sounds.attackSfx.volume = 0.7
+                this.sounds.attackSfx.play()
             }
         }
 
@@ -94,42 +99,43 @@ export default class Obstacle {
 
     samuraiDead() {
         this.currentState = 'dead'
-        this.sounds.samuraiDeadSfx.volume = 0.5
+        this.sounds.samuraiDeadSfx.volume = 0.7
         this.sounds.samuraiDeadSfx.play()
     }
 
     getHitboxes() {
         if (this.type === 'samurai') {
-            return [{
-                x: this.x + (this.width * 0.30),
-                y: this.y + (this.height * 0.40),
-                width: this.width * 0.25,
-                height: this.height * 0.35
-            },
-            {
+            return [
+                {
+                    x: this.x + (this.width * 0.40),
+                    y: this.y + (this.height * 0.40),
+                    width: this.width * 0.18,
+                    height: this.height * 0.35
+                },
+                {
 
-                x: this.x + (this.width * 0.15),
-                y: this.y + (this.height * 0.40),
-                width: this.width * 0.15,
-                height: this.height * 0.35
-            },
+                    x: this.x + (this.width * 0.25),
+                    y: this.y + (this.height * 0.30),
+                    width: this.width * 0.15,
+                    height: this.height * 0.45
+                },
             ]
         }
 
-        return {
+        return [{
             x: this.x + 5,
             y: this.y + 5,
             width: this.width - 10,
             height: this.height - 5
-        };
+        }];
     }
 
     draw(ctx) {
 
-        ctx.strokeStyle = "rgba(0, 255, 255, 0.7)"; // Garis cyan transparan
-        this.getHitboxes().forEach(box => {
-            ctx.strokeRect(box.x, box.y, box.width, box.height);
-        });
+        // ctx.strokeStyle = "rgba(0, 255, 255, 0.7)"; // Garis cyan transparan
+        // this.getHitboxes().forEach(box => {
+        //     ctx.strokeRect(box.x, box.y, box.width, box.height);
+        // });
 
         const activeFrames = this.animations[this.currentState];
         const currentImg = activeFrames ? activeFrames[this.frameIndex] : null;
